@@ -77,20 +77,30 @@ hardware ray tracing on top. It is a Mac and iPhone focused fork of
 game's frames on its own thread, keeps two frames in flight, and paces presentation on the
 display's refresh grid.
 
-**MetalFX.** The scene can be anti-aliased and upscaled by Apple's MetalFX before the game's own
-post-processing, so the HUD and menus stay crisp:
+**Upscaling and anti-aliasing.** Laid out the way PC games usually do it: pick an **Upscaling**
+method, then an **Upscaling quality**. Both run on the scene before the game's own post-processing,
+so the HUD and menus stay crisp.
 
-| Scene anti-aliasing | What it does |
+| Upscaling | What it does |
 |---|---|
-| Game's FXAA only | The Xbox picture, no extra pass |
-| Native AA (100%) | MetalFX temporal anti-aliasing at full resolution |
-| Quality / Balanced / Performance | Temporal upscaling from 81% / 63% / 50% of the scene |
-| Spatial Quality / Balanced / Performance / Native | MetalFX spatial upscaling, edges smoothed by CMAA2 first |
-| Xbox 720p upscaled | The scene at the Xbox's 1280x720, MetalFX temporal up to your resolution |
+| Off | The Xbox picture with the game's FXAA, no extra pass |
+| Snapdragon GSR 2 | Qualcomm's temporal upscaler (the 2-pass fragment variant, ported to Metal), lean enough to cost almost nothing |
+| MetalFX Temporal | Apple's temporal anti-aliasing and upscaling |
+| MetalFX Spatial | Apple's spatial upscaling, edges smoothed by CMAA2 first |
 
-**Screen upscaler.** How the finished frame is enlarged to the size it is shown at: **Bilinear**,
-**MetalFX Spatial**, or **Snapdragon Game Super Resolution 1** (Qualcomm's single-pass,
-edge-directed upscaler, its 2025 edge-direction variant, ported into the present pass).
+| Upscaling quality | Scene resolution |
+|---|---|
+| Native AA | 100%: anti-aliasing only, no upscaling |
+| Quality / Balanced / Performance | 81% / 63% / 50% |
+| Xbox 1280x720 | The Xbox's own 720p, upscaled to your resolution |
+
+**Snapdragon GSR 2** works out camera motion from the depth buffer instead of drawing a separate
+motion pass, so it adds no extra geometry work, only two short full-screen passes.
+MetalFX frame generation needs MetalFX Temporal.
+
+The finished frame is enlarged to the screen by **Snapdragon Game Super Resolution 1**
+(Qualcomm's single-pass, edge-directed upscaler, ported into the present pass) or, with MetalFX
+upscaling, by **MetalFX Spatial**.
 
 **Resolution.** The render scale goes from below the Xbox's 720p up to 3x, or **Screen**, which
 matches your display.
@@ -123,12 +133,14 @@ The same Metal renderer, tuned to stay cool in your hand.
 
 - **Native Metal on the phone**, with precompiled Metal shader libraries built on your Mac, so the
   first launch doesn't spend minutes compiling.
-- **Snapdragon GSR 1 upscaling**: the 720p frame enlarged to the screen at about the cost of a plain
-  stretch, sharper on edges. MetalFX Spatial and bilinear are there too.
+- **Snapdragon GSR 2 anti-aliasing by default**: temporal anti-aliasing at the Xbox's 720p at almost no
+  cost, then **Snapdragon GSR 1** enlarges the frame to the screen at about the cost of a
+  plain stretch, sharper on edges. MetalFX is there too.
 - **16:9 with blurred side bars**: the original 16:9 picture centred, the bars filled with a soft,
   darkened copy of the frame instead of black. Widescreen is available as well.
-- **Cool by default**: the scene at the Xbox's own 720p and a 30 fps lock, with no temporal pass.
-  Every extra (temporal anti-aliasing, a higher render scale, widescreen) is in the settings menu.
+- **Cool by default**: the scene at the Xbox's own 720p and a 30 fps lock, with the lean GSR 2 pass
+  as the only extra. Everything else (MetalFX, a higher render scale, widescreen) is in the
+  settings menu.
 - **A crosshair you can see**: the Simple dot at twice its size and the Complex crosshair's lines
   thicker, both pure white and opaque (Bigger crosshair in the menu, on by default on the phone).
 - **On-screen touch controls**, hidden as soon as a controller connects.
@@ -193,8 +205,8 @@ Everything is in the in-game settings menu (F1, or Esc / RB+Back on a controller
 
 | Setting | Default | What it does |
 |---|---|---|
-| `gtav_native_metalfx_aa` | 0 | Scene anti-aliasing / upscaling preset (table above) |
-| `gtav_native_upscaler` | 1 | Screen upscaler: 0 bilinear, 1 MetalFX Spatial, 2 Snapdragon GSR 1 |
+| `gtav_native_metalfx_aa` | 0 (iPhone 10) | Upscaling preset, set by the Upscaling menu: 0 off, 1-4 MetalFX Temporal, 5-8 MetalFX Spatial, 10-14 Snapdragon GSR 2 |
+| `gtav_native_upscaler` | 1 (iPhone 2) | Frame to screen: 0 bilinear, 1 MetalFX Spatial, 2 Snapdragon GSR 1 (set by the Upscaling menu) |
 | `gtav_native_render_scale` | 1.0 | Render scale (0 = match the screen) |
 | `gtav_native_cmaa2` | on | CMAA2 edge anti-aliasing before spatial upscaling |
 | `gtav_widescreen` | on | Your screen's shape instead of the original 16:9 |
@@ -347,7 +359,7 @@ The GPL covers this project's own code. It gives no rights to Rockstar's or Micr
 - **[plume](https://github.com/renderbag/plume)**: the rendering abstraction behind the Metal backend.
 - **[SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross)**: SPIR-V to Metal Shading Language.
 - **[Snapdragon Game Super Resolution](https://github.com/SnapdragonGameStudios/snapdragon-gsr)**
-  (BSD-3-Clause, Qualcomm Innovation Center): the GSR 1 upscaler.
+  (BSD-3-Clause, Qualcomm Innovation Center): the GSR 1 upscaler and the GSR 2 temporal upscaler.
 - **CMAA2** (Apache-2.0, Intel): conservative morphological anti-aliasing.
 - **Apple MetalFX**, **SDL3** and **FFmpeg**.
 
