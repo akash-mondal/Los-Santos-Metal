@@ -9,6 +9,21 @@ function draw() {
 const S = document.getElementById('s'), NS = 'http://www.w3.org/2000/svg';
 const el = (t, a = {}, p = S) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
 const defs = el('defs');
+// ?icon=ios: a full-bleed square app icon (iOS rounds the corners itself); ?icon=mac: the macOS
+// icon grid, a rounded square of 824/1024 on a transparent canvas. Both: the V alone, no ribbon.
+const ICON = new URLSearchParams(location.search).get('icon');
+if (ICON) {
+  const side = 900, cxI = 720, cyI = 300;
+  const canvas = ICON === 'mac' ? side * 1024 / 824 : side;
+  S.setAttribute('viewBox', `${cxI - canvas / 2} ${cyI - canvas / 2} ${canvas} ${canvas}`);
+  S.setAttribute('width', 1024); S.setAttribute('height', 1024);
+  const g = el('radialGradient', {id:'iconbg', cx:'50%', cy:'38%', r:'75%'}, defs);
+  el('stop', {offset:'0%', 'stop-color':'#39414a'}, g); el('stop', {offset:'100%', 'stop-color':'#0b0e11'}, g);
+  const r = ICON === 'mac' ? side * 0.225 : 0;
+  el('rect', {x:cxI - side / 2, y:cyI - side / 2, width:side, height:side, rx:r, fill:'url(#iconbg)'});
+  if (ICON === 'mac') el('rect', {x:cxI - side / 2 + 3, y:cyI - side / 2 + 3, width:side - 6, height:side - 6, rx:r - 3,
+                                   fill:'none', stroke:'#7f8a94', 'stroke-width':6});
+}
 const INK = '#0a0c0b', WHITE = '#ffffff', SHADOW = '#9aa1a8', GREEN = '#2a3036', GREEN2 = '#1d2227', NET = '#7f8a94';
 const P = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('');
 const cx = 720;
@@ -174,7 +189,7 @@ const ribbon = (A, B1, B2, B, H, text, fsize, spacing, endStyle, arch) => {
   // fine horizontal engraving inside the letters' lower halves
   for (let k = 0; k < 9; k++) taper(line(-fsize * 0.36 - 4 - k * 3.2, 160), 0.9, hl, WHITE, [0.02, 0.02]);
 };
-ribbon([330, 548], [490, 688], [950, 688], [1110, 548], 60, 'METAL', 104, 30, 'fork', 1);
+if (!ICON) ribbon([330, 548], [490, 688], [950, 688], [1110, 548], 60, 'METAL', 104, 30, 'fork', 1);
 // METAL: the lower ribbon, curving under the V, swallowtail ends
 }
 </script></body></html>

@@ -1,8 +1,8 @@
 #!/bin/sh
-# macOS release build: everything shipped in GTAV.app, built for macOS 15 on Apple silicon with
+# macOS release build: everything shipped in VMetal.app, built for macOS 15 on Apple silicon with
 # no build paths in the binaries (-ffile-prefix-map), then packaged by make_release_macos.py.
 # usage: build_release_macos.sh OUT_DIR LLVM_DIR LICENSES_DIR [--zip]
-#   IOS_SHELL=1   also the iPhone shell (GTAV.app/Contents/Resources/gtav/ios: the SDK runtime and
+#   IOS_SHELL=1   also the iPhone shell (VMetal.app/Contents/Resources/gtav/ios: the SDK runtime and
 #                 gtav for iOS 17 / A14+ without game code, MoltenVK; MOLTENVK_FW as in make_shell.sh).
 #   LLVM_DIR      unpacked LLVM-19.1.7-macOS-ARM64 (official release)
 #   LICENSES_DIR  LLVM.txt and DirectXShaderCompiler.txt

@@ -243,7 +243,7 @@ REXCVAR_DEFINE_BOOL(gtav_native_defer_writebacks, true, "GTAV",
                     "Native renderer: write small resolves back to guest memory at the end of the frame instead of "
                     "right after each resolve (fewer render passes)");
 REXCVAR_DEFINE_BOOL(gtav_native_skip_depth_restore, true, "GTAV",
-                    "Native renderer: skip GTA V's depth restore strips (EDRAM aliasing trick; native "
+                    "Native renderer: skip the game's depth restore strips (EDRAM aliasing trick; native "
                     "depth targets keep their contents)");
 #if GTAV_MOBILE
 #define GTAV_DRAW_CLEARS_DEFAULT false  // vkCmdClearAttachments can become a load op (gtav_native_load_clears)

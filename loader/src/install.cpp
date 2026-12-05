@@ -1,7 +1,7 @@
 // gtav launcher - first-run install (see install.h).
 //
 // Layout:
-//   GTAV.app/Contents/Resources/gtav/      the package (root), read-only (the app is signed):
+//   VMetal.app/Contents/Resources/gtav/      the package (root), read-only (the app is signed):
 //     gtav_fast, librexruntime.dylib, ...  our runtime, renderer and hooks
 //     rexglue                              ReXGlue codegen (SDK tool)
 //     tools/llvm/                          clang + lld (LLVM, Apache-2.0)
@@ -364,7 +364,7 @@ std::string Tail(const fs::path& p, size_t bytes) {
 }
 
 //-----------------------------------------------------------------------------
-// GTAV.ipa: a zip of Payload/ (stored, no compression), written here so every desktop system
+// VMetal.ipa: a zip of Payload/ (stored, no compression), written here so every desktop system
 // makes the same one with nothing installed. Unix modes are recorded: iOS needs the executable
 // bits on gtav and the dylibs.
 //-----------------------------------------------------------------------------
@@ -958,7 +958,7 @@ class Installer {
   // clang for arm64 iOS and linked with the bundled lld (Mach-O flavour, against our
   // libSystem_ios.tbd: no Apple SDK) into gtav_game.dylib next to the shipped iOS shell (package
   // ios/, no game code); every shader the game has made here (and those the phone saved,
-  // iphone/shader_cache) translated for the phone into the app; packed as iphone/GTAV.ipa,
+  // iphone/shader_cache) translated for the phone into the app; packed as iphone/VMetal.ipa,
   // unsigned (Sideloadly or AltStore sign it with the player's Apple ID). The phone installs the
   // game files itself from the player's discs (gtav/src/ios_setup.mm).
  public:
@@ -971,7 +971,7 @@ class Installer {
     Log(L"---- iPhone build");
     if (!IsInstalled(home_))
       return SetError(L"Set up the game on this computer first (Install), then build for iPhone.");
-    const fs::path ios = root_ / L"ios", shell = ios / L"GTAV.app";
+    const fs::path ios = root_ / L"ios", shell = ios / L"VMetal.app";
     for (const fs::path f : {shell / L"gtav", shell / L"librexruntime.dylib", shell / L"librexgpu-xenos.dylib",
                              shell / L"libMoltenVK.dylib", shell / L"Info.plist", ios / L"libSystem_ios.tbd",
                              ios / L"interface" / L"gtav_game.undefs", ios / L"include" / L"simde" / L"x86" / L"sse4.1.h"}) {
@@ -980,7 +980,7 @@ class Installer {
     }
     std::wstring err;
     if (!SyncRuntime(root_, home_, &err)) return SetError(err);  // the shader tools in <home>/tools
-    const fs::path out = home_ / L"iphone", app = out / L"Payload" / L"GTAV.app";
+    const fs::path out = home_ / L"iphone", app = out / L"Payload" / L"VMetal.app";
     // Built before from this same package: only the shaders (new ones the phone saved) are redone
     // and the ipa repacked; reinstalling it keeps the game data in the app's Documents.
     std::string a, b;
@@ -1007,12 +1007,12 @@ class Installer {
     std::ofstream(app / L"args.txt") << kIphoneArgs;
     fs::remove_all(out / L"Documents", ec);  // (earlier builds' layout)
 
-    ui_.Stage(L"Packing GTAV.ipa...");
-    if (!WriteIpa(out / L"Payload", out / L"GTAV.ipa")) return SetError(L"Could not write " + (out / L"GTAV.ipa").wstring());
+    ui_.Stage(L"Packing VMetal.ipa...");
+    if (!WriteIpa(out / L"Payload", out / L"VMetal.ipa")) return SetError(L"Could not write " + (out / L"VMetal.ipa").wstring());
     fs::remove_all(BuildDir(), ec);
-    Log(L"---- iPhone build finished: " + (out / L"GTAV.ipa").wstring());
+    Log(L"---- iPhone build finished: " + (out / L"VMetal.ipa").wstring());
     ui_.Progress(1.0);
-    ui_.Stage(L"Done: iphone/GTAV.ipa in the game folder. Install it with Sideloadly or AltStore.");
+    ui_.Stage(L"Done: iphone/VMetal.ipa in the game folder. Install it with Sideloadly or AltStore.");
     return true;
   }
 
@@ -1059,7 +1059,7 @@ class Installer {
     Args cmd = {lld.wstring(), L"-flavor", L"darwin", L"-arch", L"arm64", L"-platform_version", L"ios",
                 L"17.0", L"17.0", L"-dylib", L"-install_name", L"@rpath/gtav_game.dylib", L"-dead_strip_dylibs",
                 L"-O1", L"-exported_symbols_list", gen(ios / L"interface" / L"gtav_game.exports"),
-                gen(ios / L"libSystem_ios.tbd"), gen(ios / L"GTAV.app" / L"librexruntime.dylib"), L"-o",
+                gen(ios / L"libSystem_ios.tbd"), gen(ios / L"VMetal.app" / L"librexruntime.dylib"), L"-o",
                 gen(out), L"@" + gen(rsp)};
     Child c;
     if (!c.Start(cmd, build, log)) return SetError(L"Could not start ld64.lld");

@@ -33,7 +33,7 @@ ninja -C ../build/ios -j4
 
 # 3. Game shaders for iOS (constants in uniform buffers, as on Android) from a shader cache
 #    made by a Mac install (the clean-room test install has all 3,604):
-TOOLS=<your GTAV.app install>/tools CACHE=<your GTAV.app install>/data/shader_cache \
+TOOLS=<your VMetal.app install>/tools CACHE=<your VMetal.app install>/data/shader_cache \
   tools/ios/make_spirv.sh 4          # -> build/ios/spirv
 
 # 4. App bundle, signing, install, args (+ shaders) (needs a profile for $BUNDLE_ID, below;
@@ -59,7 +59,7 @@ search the bundle).
 
 ## Bundle layout
 
-`GTAV.app/`: gtav (exe, @executable_path rpath), librexruntime.dylib, librexgpu-xenos.dylib,
+`VMetal.app/`: gtav (exe, @executable_path rpath), librexruntime.dylib, librexgpu-xenos.dylib,
 libMoltenVK.dylib (each signed), Info.plist (landscape, fullscreen, UIFileSharingEnabled,
 UILaunchScreen, game controllers), embedded.mobileprovision.
 
@@ -155,14 +155,14 @@ holds the shell app, `interface/` (Mac-format exports/undefs/hooks), `libSystem_
 `include/simde` and the MoltenVK + simde licenses. The compile uses the package's clang with
 `--target=arm64-apple-ios17.0`; the link uses the package's lld under whatever name it ships
 (`lld-link.exe`, `ld.lld`, `ld64.lld`) with `-flavor darwin` (checked: all three names link an
-iOS dylib); the response file uses forward slashes (lld tokenizes it GNU-style); GTAV.ipa is a
+iOS dylib); the response file uses forward slashes (lld tokenizes it GNU-style); VMetal.ipa is a
 stored zip written by install.cpp WriteIpa with Unix modes (no ditto). Windows / Linux are not
 compiled or run yet (only syntax-checked on the Mac).
 
 Constraint as for every release: nothing Rockstar-derived is published, and iOS can neither
 compile code nor translate shaders, so the player's **Mac** builds the phone's game library and
 shaders from its installed game (loader/src/install.cpp `RunIphone`):
-- Package: `GTAV.app/Contents/Resources/gtav/ios/GTAV.app` (the iOS shell from
+- Package: `VMetal.app/Contents/Resources/gtav/ios/VMetal.app` (the iOS shell from
   `tools/ios/make_shell.sh`: gtav built with `GTAV_GAME_DLL=ON`, SDK runtime, MoltenVK, Info.plist;
   unsigned, no game code) and `tools/game_dll/libSystem_ios.tbd`. Release build:
   `IOS_SHELL=1 tools/release/build_release_macos.sh ...` (iOS SDK + shell for A14 with
@@ -172,7 +172,7 @@ shaders from its installed game (loader/src/install.cpp `RunIphone`):
   ld64.lld against libSystem_ios.tbd and the shell's librexruntime.dylib, shaders from
   `data/shader_cache` (+ `iphone/shader_cache` copied back from the phone) through XenosRecomp, the
   UBO rewrite (tools/android/ubo_constants.py ported to C++; its 3,653 outputs are byte-identical
-  to make_spirv.sh) and dxc, then `iphone/GTAV.ipa` (unsigned, for Sideloadly / AltStore) and
+  to make_spirv.sh) and dxc, then `iphone/VMetal.ipa` (unsigned, for Sideloadly / AltStore) and
   everything else the phone needs inside the app (below). A second run with a current app only
   translates new shaders and repacks the ipa (README_MACOS.txt "iPhone").
 - **On-phone game data install** (as the Skate 3 iOS app's ISO wizard): the ipa carries no game
@@ -214,12 +214,12 @@ Built and checked on the Mac (2026-10-31, not yet run on the phone):
 
 Constraint: like the other releases, nothing Rockstar-derived may be published, and iOS can
 neither compile code nor load unsigned code. So the player's **Mac** does the building, as the
-macOS clean-room GTAV.app already does for the Mac:
+macOS clean-room VMetal.app already does for the Mac:
 
 1. Publish an **iOS shell** (no game code): gtav exe built with `GTAV_GAME_DLL=ON`, the SDK
    runtime, the GPU plugin, MoltenVK, Info.plist. Same split as the Mac release (game_bridge.cpp,
    gen_interface.py exports list). Taint scan as for the other packages.
-2. The macOS GTAV.app setup window gets an "iPhone" step: from the player's discs + TU27 (already
+2. The macOS VMetal.app setup window gets an "iPhone" step: from the player's discs + TU27 (already
    copied and hash-checked for the Mac install) it cross-compiles the same generated code for
    `arm64-apple-ios17` with the bundled LLVM 19.1.7 (`-mcpu=apple-a14`), links
    `gtav_game.dylib` with ld64.lld against .tbd stubs (as tools/game_dll/libSystem.tbd does for

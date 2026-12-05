@@ -528,7 +528,7 @@ class Renderer {
           // same density, including after window resizes and fullscreen transitions.
           SDL_WindowFlags window_flags = SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE;
           window_flags |= SDL_WINDOW_HIGH_PIXEL_DENSITY;
-          r->window_ = SDL_CreateWindow(on ? "GTA V" : "GTA V - native renderer (shadow)", 1280, 720,
+          r->window_ = SDL_CreateWindow(on ? "V Metal" : "V Metal - native renderer (shadow)", 1280, 720,
                                         window_flags |
                                             (REXCVAR_GET(gtav_native_hidden) ? SDL_WINDOW_HIDDEN : 0));
           if (r->window_ && on) native_window_id_ = SDL_GetWindowID(r->window_);

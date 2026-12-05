@@ -1,8 +1,8 @@
 #!/bin/bash
-# Install a release GTAV.ipa (the player's, from "Build for iPhone") on the dev phone, signed the way a
+# Install a release VMetal.ipa (the player's, from "Build for iPhone") on the dev phone, signed the way a
 # sideloading tool would: your bundle id and development profile (docs/IOS_PORT.md), every
 # Mach-O re-signed. Reinstalling keeps the app's Documents (game data, logs).
-#   tools/ios/install_ipa_dev.sh GTAV.ipa [--free]
+#   tools/ios/install_ipa_dev.sh VMetal.ipa [--free]
 #   --free  without increased-memory-limit and extended-virtual-addressing, which a free Apple ID's
 #           profile cannot carry: the memory limit and address space a free-account player gets.
 set -euo pipefail
@@ -13,7 +13,7 @@ BUNDLE_ID="${BUNDLE_ID:?set BUNDLE_ID to your app id, e.g. com.yourname.gtav}"
 TEAM_ID="${TEAM_ID:?set TEAM_ID to your Apple developer team id}"
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 (cd "$W" && unzip -q "$IPA")
-APP="$W/Payload/GTAV.app"
+APP="$W/Payload/VMetal.app"
 plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$APP/Info.plist"
 PROFILE=""
 for p in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.mobileprovision; do

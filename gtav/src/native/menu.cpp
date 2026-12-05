@@ -108,7 +108,7 @@ constexpr int kSettingsVersion = 2;
 
 void SaveSettings() {
   std::ofstream out(SettingsPath());
-  out << "# GTA V native renderer settings (Esc menu). name=value, applied over the command line.\n";
+  out << "# V Metal settings (Esc menu). name=value, applied over the command line.\n";
   out << "settings_version=" << kSettingsVersion << '\n';
   for (const char* name : kSettings) out << name << '=' << rex::cvar::GetFlagByName(name) << '\n';
 }
@@ -393,7 +393,7 @@ void Build(uint32_t fps, double frame_ms) {
           "The weapon crosshair easier to see on a small screen: the Simple dot twice the size, the\n"
           "Complex crosshair's lines thicker, both pure white and fully opaque.");
     check("Xbox 360 TV look", "gtav_native_tv_look",
-          "The picture as the Xbox 360 showed it on a TV, which GTA V was made for: deep blacks and\n"
+          "The picture as the Xbox 360 showed it on a TV, which the game was made for: deep blacks and\n"
           "shadows, richer colour, a touch warmer. Off: the game's raw output, which looks washed out\n"
           "on computer and phone screens.");
     if (rex::cvar::GetFlagByName("gtav_native_api") != "metal") return;
@@ -605,7 +605,7 @@ void Build(uint32_t fps, double frame_ms) {
       changed = true;
     }
   }
-  ImGui::TextDisabled("GTA V PC default keys: they switch with what you do (on foot, driving,\n"
+  ImGui::TextDisabled("PC default keys: they switch with what you do (on foot, driving,\n"
                       "flying, parachute, pause menu). Mouse wheel / 1-9: weapons, F5-F7: characters.\n"
                       "F1 opens this menu, Esc is the game's pause.");
   ImGui::Separator();

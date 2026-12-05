@@ -10,7 +10,7 @@ Do not share what you build
 ---------------------------
 Everything this package makes from your discs is Rockstar Games' copyrighted work: the game folder
 (data/), the recompiled game library (gtav_game.*), the generated C++, the translated shaders
-(data/spirv, shader_cache), the GTAV.ipa made by "Build for iPhone", and the game files the
+(data/spirv, shader_cache), the VMetal.ipa made by "Build for iPhone", and the game files the
 iPhone app copies from your discs. They are for your own devices only. Never upload,
 share or link them, and never add them to a fork or a release. The GPL license of this project
 covers its own code only; it gives no one the right to share Rockstar's. Rules for forks and
@@ -31,12 +31,12 @@ What you need
 
 First run
 ---------
-1. Unzip the download and move GTAV.app to Applications (or anywhere you like).
+1. Unzip the download and move VMetal.app to Applications (or anywhere you like).
 2. The app is not notarized by Apple, so macOS blocks it the first time. Either:
      - Open it once, then System Settings > Privacy & Security > "GTAV was blocked..." > Open Anyway
-     - or, in Terminal:  xattr -dr com.apple.quarantine /Applications/GTAV.app
-3. Open GTAV.app. Pick Disc 1, Disc 2 and the title update with the "Choose..." buttons, and the
-   game folder (default: ~/Library/Application Support/GTAV Recomp). Press Install.
+     - or, in Terminal:  xattr -dr com.apple.quarantine /Applications/VMetal.app
+3. Open VMetal.app. Pick Disc 1, Disc 2 and the title update with the "Choose..." buttons, and the
+   game folder (default: ~/Library/Application Support/V Metal). Press Install.
 4. Setup checks every file against known-good hashes, copies them into the game folder, generates
    C++ from your game executable, compiles it into gtav_game.dylib with the bundled clang and
    removes the build files. This takes about 15-40 minutes. Cancel (or closing the window) stops
@@ -44,7 +44,7 @@ First run
 5. Press Play. The first minutes of play translate shaders in the background; some objects can be
    missing until their shader is ready. They are kept in the game folder (data/spirv) for later.
 
-Later runs: opening GTAV.app starts the game directly. Hold Option while opening it to get the
+Later runs: opening VMetal.app starts the game directly. Hold Option while opening it to get the
 setup window again (for example after moving your discs, or to repair the install).
 F1 in game opens the settings menu (fullscreen, resolution, frame rate limit, VSync, controls,
 Create bug report); with a controller, RB + Back. Keyboard and mouse use GTA V PC's default keys.
@@ -60,10 +60,10 @@ a sideloading tool that signs apps with your own Apple ID (Sideloadly or AltStor
 Apple ID the app has to be re-signed every 7 days).
 1. Install and play the game on the Mac for a while first: the game saves every shader it meets,
    and only those can be translated for the phone (drive around the map, enter interiors).
-2. Hold Option while opening GTAV.app and press "Build for iPhone" (about 15-25 minutes). The game
-   folder then has iphone/GTAV.ipa (the game code and shaders for the phone; not the game files),
+2. Hold Option while opening VMetal.app and press "Build for iPhone" (about 15-25 minutes). The game
+   folder then has iphone/VMetal.ipa (the game code and shaders for the phone; not the game files),
    and Finder shows it.
-3. Drag GTAV.ipa into Sideloadly (sideloadly.io) with the iPhone plugged in, or use AltStore.
+3. Drag VMetal.ipa into Sideloadly (sideloadly.io) with the iPhone plugged in, or use AltStore.
 4. Put your Disc 1 and Disc 2 ISO images and the TU27 file (tu00000009_00000000) where the phone
    can read them: in GTA V's folder (Finder > your iPhone > Files > GTA V, or the Files app), or
    on a USB drive plugged into the phone.
@@ -76,13 +76,13 @@ there (about 16 GB; not needed with a USB drive).
 Shaders the phone has no translation for are skipped (missing objects) and saved on the phone in
 GTA V's folder, shader_cache. To fix them: copy that folder to <game folder>/iphone/shader_cache
 on the Mac, press "Build for iPhone" again (only the shaders are redone, a few minutes) and
-install the new GTAV.ipa over the old one (the game files on the phone stay).
+install the new VMetal.ipa over the old one (the game files on the phone stay).
 
 Everything made from your files stays in the game folder (data/, gtav_game.dylib and
-iphone/GTAV.ipa) and on your phone. Do not share any of it: it contains Rockstar Games' copyrighted
-work. To uninstall, delete GTAV.app and the game folder.
+iphone/VMetal.ipa) and on your phone. Do not share any of it: it contains Rockstar Games' copyrighted
+work. To uninstall, delete VMetal.app and the game folder.
 
-This project is free software under the GNU GPL, version 3 or later (LICENSES/gtav-recomp-GPL-3.0.txt).
+This project is free software under the GNU GPL, version 3 or later (LICENSES/V-Metal-GPL-3.0.txt).
 Source code: https://github.com/akash-mondal/V-Metal (built on
 https://github.com/andrewnakas/gtav-recomp). The complete source of every program in
 this package that is under the GPL or LGPL (this project, the ReXGlue SDK runtime with the FFmpeg

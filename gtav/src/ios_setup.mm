@@ -182,10 +182,10 @@ NSMutableArray<NSURL*>* g_scoped;  // security-scoped picks, held for the proces
   UIStackView* left = [[UIStackView alloc] init];
   left.axis = UILayoutConstraintAxisVertical;
   left.spacing = 10;
-  [left addArrangedSubview:[self label:@"GTA V - game data" size:22 bold:YES]];
+  [left addArrangedSubview:[self label:@"V Metal - game data" size:22 bold:YES]];
   [left addArrangedSubview:[self label:@"This app holds the game code your Mac built, but not the game's files. "
                                        @"Install them from your own Disc 1, Disc 2 and Title Update 27: put the two "
-                                       @"ISO images and the TU file (tu00000009_00000000) in GTA V's folder "
+                                       @"ISO images and the TU file (tu00000009_00000000) in V Metal's folder "
                                        @"(Finder > your iPhone > Files, or the Files app), or pick them anywhere "
                                        @"with Choose (a USB drive works). About 16 GB is copied and checked."
                                   size:13
@@ -298,7 +298,7 @@ NSMutableArray<NSURL*>* g_scoped;  // security-scoped picks, held for the proces
     int slot = Classify(p);
     dispatch_async(dispatch_get_main_queue(), ^{
       if (slot < 0) {
-        _stage.text = [NSString stringWithFormat:@"%s is not a GTA V disc or Title Update 27.", p.filename().c_str()];
+        _stage.text = [NSString stringWithFormat:@"%s is not Disc 1, Disc 2 or Title Update 27 of the game.", p.filename().c_str()];
         return;
       }
       _inputs[slot] = p;  // in the slot it belongs to, whichever row was tapped
@@ -357,7 +357,7 @@ NSMutableArray<NSURL*>* g_scoped;  // security-scoped picks, held for the proces
   }
   UIAlertController* a = [UIAlertController
       alertControllerWithTitle:@"Game data installed"
-                       message:@"Delete the disc images and title update from GTA V's folder? They are no longer "
+                       message:@"Delete the disc images and title update from V Metal's folder? They are no longer "
                                @"needed and take about 16 GB."
                 preferredStyle:UIAlertControllerStyleAlert];
   [a addAction:[UIAlertAction actionWithTitle:@"Delete"
@@ -393,7 +393,7 @@ NSMutableArray<NSURL*>* g_scoped;  // security-scoped picks, held for the proces
   dispatch_semaphore_t sem = dispatch_semaphore_create(0);
   __block BOOL yes = NO;
   dispatch_async(dispatch_get_main_queue(), ^{
-    UIAlertController* a = [UIAlertController alertControllerWithTitle:@"GTA V"
+    UIAlertController* a = [UIAlertController alertControllerWithTitle:@"V Metal"
                                                                message:q
                                                         preferredStyle:UIAlertControllerStyleAlert];
     [a addAction:[UIAlertAction actionWithTitle:@"Continue" style:UIAlertActionStyleDefault handler:^(UIAlertAction*) {

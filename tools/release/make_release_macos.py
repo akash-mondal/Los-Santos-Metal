@@ -1,10 +1,10 @@
-"""Assemble the macOS player release: GTAV.app with the
+"""Assemble the macOS player release: VMetal.app with the
 setup window, the runtime, the tools that build the game on the player's Mac, and licenses. Nothing
 from the game or the console ships: no XEX/XEXP, disc or title-update files, no generated C++, no
 compiled game code, no shaders, no dumps.
 
 usage: make_release_macos.py OUT_DIR --llvm DIR --expected FILE --licenses DIR [--sdk DIR] [--zip]
-  OUT_DIR     a new or empty folder; GTAV.app, README.txt and LICENSES/ go into it
+  OUT_DIR     a new or empty folder; VMetal.app, README.txt and LICENSES/ go into it
   --llvm      the unpacked official LLVM 19.1.7 macOS arm64 release (LLVM-19.1.7-macOS-ARM64):
               bin/clang-19, bin/lld, lib/clang/19/include
   --expected  tools/release/expected.txt
@@ -18,8 +18,8 @@ Run scan_release_macos.sh on OUT_DIR before publishing.
 
 App layout (the bundle is read-only once signed; the launcher copies the runtime into the game
 folder the player picks, see loader/src/install.cpp):
-  GTAV.app/Contents/MacOS/GTAV                 setup window + launcher (loader/src/main_mac.mm)
-  GTAV.app/Contents/Resources/gtav/            the package (install.cpp's root)
+  VMetal.app/Contents/MacOS/VMetal               setup window + launcher (loader/src/main_mac.mm)
+  VMetal.app/Contents/Resources/gtav/            the package (install.cpp's root)
     gtav_fast, lib*.dylib, vulkan/             runtime: copied to the game folder before each launch
     rexglue                                    ReXGlue codegen
     tools/llvm/                                clang + ld64.lld
@@ -35,13 +35,58 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_release import (FFMPEG_NOTICE, FORBIDDEN_EXT, MARKER, SDK_THIRDPARTY, XR_THIRDPARTY,  # noqa: E402
-                          find_license, header_notice)
+MARKER = "vmetal_release.txt"
+# Third-party code linked into the SDK runtime / codegen and XenosRecomp.
+SDK_THIRDPARTY = ["FFmpeg", "aes_128", "cli11", "crypto/des", "disasm", "disruptorplus", "dxbc", "fmt",
+                  "glslang", "imgui", "inja", "libmspack", "o1heap", "pe", "sdl3", "simde", "spdlog",
+                  "spirv-headers", "spirv-tools", "stb", "tiny-aes-c", "tomlplusplus", "tracy", "utfcpp",
+                  "vulkan-headers", "vulkan-loader", "vulkan-memory-allocator", "xxHash"]
+XR_THIRDPARTY = ["fmt", "smol-v", "xxHash", "zstd"]
+
+FFMPEG_NOTICE = """\
+FFmpeg (https://ffmpeg.org) is used under the GNU Lesser General Public License, version 2.1 or
+later (sdk-FFmpeg.txt; the LGPL text is FFmpeg's COPYING.LGPLv2.1). It is linked statically into
+librexruntime.dylib, configured without GPL or non-free parts (decoders mp3, wmav2, xmaframes only),
+from the Xenia FFmpeg branch (github.com/wmarti/FFmpeg, xenia-ffmpeg-canary-full) as pinned by the
+ReXGlue SDK.
+
+The complete source of librexruntime.dylib, FFmpeg included, and of everything else in this release
+is https://github.com/akash-mondal/V-Metal at this release's commit with the upstream trees and
+patches its README names (Build it). To use a modified FFmpeg, rebuild the SDK from them and
+replace librexruntime.dylib.
+"""
+
+# Never in a release, whatever the source lists say.
+FORBIDDEN_EXT = {".xex", ".xexp", ".rpf", ".iso", ".spv", ".bin", ".pdb", ".ilk", ".obj", ".lib", ".exp",
+                 ".timestamp", ".dmp", ".log", ".hlsl"}
+
+
+def find_license(folder):
+    for name in ("LICENSE", "LICENSE.txt", "LICENSE.TXT", "LICENSE.md", "COPYING", "COPYING.txt",
+                 "LICENSE.MIT", "COPYING.LGPLv2.1", "LICENSE.rst"):
+        p = folder / name
+        if p.is_file():
+            return p
+    hits = sorted((p for p in folder.rglob("*") if p.is_file() and p.name.upper().startswith(("LICEN", "COPYING"))),
+                  key=lambda p: (len(p.parts), str(p)))
+    return hits[0] if hits else None
+
+
+def header_notice(folder):
+    """No license file: the leading comment of the first source file, which carries the notice."""
+    for p in sorted(folder.rglob("*"), key=lambda p: (len(p.parts), str(p))):
+        if p.suffix.lower() in (".c", ".h", ".hpp", ".cpp"):
+            lines = p.read_text(errors="replace").splitlines()
+            # stb-style headers keep the license at the end.
+            tail = [i for i, l in enumerate(lines) if "ALTERNATIVE A - MIT License" in l]
+            text = lines[tail[0] - 2:] if tail else lines[:45]
+            return f"(license notice from {p.relative_to(folder.parent).as_posix()})\n\n" + "\n".join(text) + "\n"
+    return None
+
 
 REPO = Path(__file__).resolve().parents[2]
 BUILD = REPO / "build" / "release-mac" / "gtav-fast"
-LAUNCHER = REPO / "build" / "release-mac" / "launcher" / "GTAV.app"
+LAUNCHER = REPO / "build" / "release-mac" / "launcher" / "VMetal.app"
 SDK = REPO / "rexglue-sdk"
 XR_BUILD = REPO / "build" / "release-mac" / "xenosrecomp"
 XR = REPO / "thirdparty" / "XenosRecomp"
@@ -49,13 +94,12 @@ DXC = XR / "thirdparty" / "dxc-bin"
 FS = REPO / "gtav" / "fs"
 
 LICENSES = [
-    (REPO / "LICENSE", "gtav-recomp-GPL-3.0.txt"),
+    (REPO / "LICENSE", "V-Metal-GPL-3.0.txt"),
     (REPO / "LICENSE", "third_party/GPL-3.0.txt"),  # binutils' PowerPC disassembler (SDK)
     (SDK / "LICENSE", "ReXGlue-SDK.txt"),
     (XR / "LICENSE.md", "XenosRecomp.txt"),
 ]
 
-FFMPEG_NOTICE_MACOS = FFMPEG_NOTICE.replace("rexruntimerd.dll", "librexruntime.dylib")
 
 # Libraries a shipped Mach-O may load: macOS's own, or ones in the package.
 # The Tracy profiler stays out of player builds (issue #18; the SDK option defaults off since
@@ -171,7 +215,7 @@ def main():
                 p.unlink(missing_ok=True)
     out.mkdir(parents=True, exist_ok=True)
 
-    app = out / "GTAV.app"
+    app = out / "VMetal.app"
     shutil.copytree(LAUNCHER, app, symlinks=True)
     pkg = app / "Contents" / "Resources" / "gtav"
     files = [
@@ -217,7 +261,7 @@ def main():
     ios_dir = None
     if a.ios_shell:  # tools/ios/make_shell.sh output: the iPhone step's inputs (install.cpp RunIphone)
         shutil.copytree(Path(a.ios_shell), pkg / "ios")
-        ios_dir = pkg / "ios" / "GTAV.app"
+        ios_dir = pkg / "ios" / "VMetal.app"
         check_ios_shell(ios_dir)
 
     llvm = Path(a.llvm)
@@ -243,7 +287,7 @@ def main():
     for p in ((SDK / "thirdparty" / "moltenvk"),):
         if lp := find_license(p):
             copy(lp, lic / "third_party" / "sdk-moltenvk.txt")
-    (lic / "third_party" / "FFmpeg-NOTICE.txt").write_text(FFMPEG_NOTICE_MACOS)
+    (lic / "third_party" / "FFmpeg-NOTICE.txt").write_text(FFMPEG_NOTICE)
     copy(REPO / "tools" / "release" / "README_MACOS.txt", out / "README.txt")
     shutil.copytree(lic, app / "Contents" / "Resources" / "LICENSES")
 
@@ -255,7 +299,7 @@ def main():
 
     # Ad-hoc signature, inside out (no --deep: it skips files outside the code locations).
     machos = [p for p in app.rglob("*") if p.is_file() and not p.is_symlink() and is_macho(p)
-              and p != app / "Contents" / "MacOS" / "GTAV"]
+              and p != app / "Contents" / "MacOS" / "VMetal"]
     for p in machos:
         subprocess.run(["codesign", "--force", "--sign", "-", str(p)], check=True, capture_output=True)
     subprocess.run(["codesign", "--force", "--sign", "-", str(app)], check=True)
@@ -263,7 +307,7 @@ def main():
 
     with open(app / "Contents" / "Info.plist", "rb") as f:
         version = plistlib.load(f).get("CFBundleShortVersionString", "?")
-    (out / MARKER).write_text(f"gtav-recomp release folder {version} (made by tools/release/make_release_macos.py)\n")
+    (out / MARKER).write_text(f"V Metal release folder {version} (made by tools/release/make_release_macos.py)\n")
 
     total = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     count = sum(1 for p in out.rglob("*") if p.is_file())

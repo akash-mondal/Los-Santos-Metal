@@ -1,6 +1,6 @@
 # Clean-room releases (macOS and iPhone)
 
-How a `GTAV.app` is built and checked so that it can be shared without any of the game in it.
+How a `VMetal.app` is built and checked so that it can be shared without any of the game in it.
 Read all of it before publishing a build.
 
 ## The rule
@@ -23,9 +23,9 @@ partition seed (`tools/game_dll/codegen.partition.json`: addresses), the hook li
 
 `loader/src/main_mac.mm` (AppKit) and `install.cpp` / `sources.cpp`:
 - The signed bundle stays unmodified (a quarantined app may also be translocated to a read-only
-  path), so the package (`GTAV.app/Contents/Resources/gtav`, install.cpp's *root*) is read-only.
+  path), so the package (`VMetal.app/Contents/Resources/gtav`, install.cpp's *root*) is read-only.
   Everything made goes to the **game folder** (*home*, default `~/Library/Application
-  Support/GTAV Recomp`): `data/` and `gtav_game.dylib`. `SyncRuntime()` copies `gtav_fast`, the
+  Support/V Metal`): `data/` and `gtav_game.dylib`. `SyncRuntime()` copies `gtav_fast`, the
   dylibs, `vulkan/` and the shader tools there before every launch, so `gtav_fast` finds
   `gtav_game.dylib` through its `@executable_path` rpath.
 - Install copies Disc 2, the title update and the Disc 1 install partitions into `data/`, checking
@@ -41,7 +41,7 @@ partition seed (`tools/game_dll/codegen.partition.json`: addresses), the hook li
 - The game translates its shaders on the player's Mac while it runs (XenosRecomp + dxc in
   `<home>/tools`).
 - **Build for iPhone** (hold Option when opening the app) builds `gtav_game.dylib` for iOS and
-  translates the shaders for the phone into an unsigned `iphone/GTAV.ipa`. That file contains the
+  translates the shaders for the phone into an unsigned `iphone/VMetal.ipa`. That file contains the
   player's compiled game: it is for their own phone only.
 
 ## Building a release
@@ -51,7 +51,7 @@ the iPhone shell) builds everything shipped for macOS 15 with `-ffile-prefix-map
 the SDK's Vulkan loader gets `SYSCONFDIR=/etc`), then `make_release_macos.py` assembles the app. It
 refuses binaries that need a library outside macOS and the package, have an absolute rpath or need
 a newer macOS, and signs every Mach-O ad hoc, inside out. The release is not notarized: players use
-Open Anyway, or `xattr -dr com.apple.quarantine GTAV.app`.
+Open Anyway, or `xattr -dr com.apple.quarantine VMetal.app`.
 
 LLVM: the official `LLVM-19.1.7-macOS-ARM64.tar.xz` (`clang-19` becomes `clang++`, `lld` becomes
 `ld64.lld`, plus `lib/clang/19/include`). `LICENSES_DIR` holds `LLVM.txt` (llvm/LICENSE.TXT at

@@ -261,16 +261,16 @@ cmake -S gtav -B build/gtav $MAC -DGTAV_GAME_DLL=ON -DCMAKE_PREFIX_PATH=$SDK \
   -Drexglue_DIR=$SDK/lib/cmake/rexglue -DSDL3_DIR=$SDK/lib/cmake/SDL3 \
   -DGTAV_XR_BIN=$PWD/build/xenosrecomp/XenosRecomp/XenosRecomp
 cmake --build build/gtav
-# GTAV.app: the setup window, the game library build, the launcher
+# VMetal.app: the setup window, the game library build, the launcher
 cmake -S loader -B build/launcher $MAC
 cmake --build build/launcher
 ```
 
 **3. Package and install.** `tools/release/build_release_macos.sh OUT_DIR LLVM_DIR LICENSES_DIR`
-runs the same builds into a complete `GTAV.app`, bundling the official
+runs the same builds into a complete `VMetal.app`, bundling the official
 [LLVM 19.1.7 macOS ARM64](https://github.com/llvm/llvm-project/releases/tag/llvmorg-19.1.7) release
 (the app compiles your game library with it; `LICENSES_DIR` holds its `LLVM.txt` and DXC's
-`DirectXShaderCompiler.txt`). Open `GTAV.app`, choose your discs and the title update, and press
+`DirectXShaderCompiler.txt`). Open `VMetal.app`, choose your discs and the title update, and press
 **Install**: it copies and checks the game, recompiles `gtav_game.dylib` from your executable, and
 **Play** starts it.
 
@@ -279,8 +279,8 @@ on the installed game, so you can rebuild `build/gtav` and test without packagin
 
 **The iPhone build**
 
-Hold **Option** while opening `GTAV.app` and press **Build for iPhone**. It builds the phone's game
-library and Metal shaders from your installed game into an unsigned `iphone/GTAV.ipa`. Sign and
+Hold **Option** while opening `VMetal.app` and press **Build for iPhone**. It builds the phone's game
+library and Metal shaders from your installed game into an unsigned `iphone/VMetal.ipa`. Sign and
 install it with your own Apple ID, put your disc images in the app's folder, and open it. For a
 developer setup (Xcode signing, `devicectl`, the shell build), see [`docs/IOS_PORT.md`](docs/IOS_PORT.md)
 and the scripts in `tools/ios/` and `tools/metal/`.
@@ -294,7 +294,8 @@ and the scripts in `tools/ios/` and `tools/metal/`.
   taint scan (`release/`).
 - `scripts/`: manifest derivation and XEX, STFS and ISO extraction.
 - `docs/`: the iPhone port notes, the clean-room process, the D3D map, and the artwork (`art/`,
-  drawn in code: open any `.html` there to regenerate a picture).
+  drawn in code: open any `.html` there to regenerate a picture; the app icons are
+  `banner.html?icon=mac` and `?icon=ios`).
 
 <p align="center"><img src="docs/art/headers/keep-it-clean.png" alt="Keep it clean" width="600"></p>
 
@@ -310,7 +311,7 @@ fork it, mirror it or share builds, the same rules apply to you.
 - **the generated C++** and **any compiled game library** (`gtav_game.dylib`, or an app with the game
   linked in);
 - **game shaders in any form**: SPIR-V, Metal libraries, pipeline caches, a phone's `shader_cache`;
-- **a `GTAV.ipa` made by Build for iPhone**: it contains your compiled game and shaders;
+- **a `VMetal.ipa` made by Build for iPhone**: it contains your compiled game and shaders;
 - your game folder, saves, memory dumps, GPU captures, traces, and logs with game memory in them.
 
 **Working on the code:**

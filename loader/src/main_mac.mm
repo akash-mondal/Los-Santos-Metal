@@ -1,12 +1,12 @@
-// gtav launcher (macOS) - GTAV.app: first-run setup window and game launcher.
+// gtav launcher (macOS) - VMetal.app: first-run setup window and game launcher.
 //
-//   open GTAV.app                 installed: start the game and quit; otherwise the setup window
+//   open VMetal.app                 installed: start the game and quit; otherwise the setup window
 //                                 (hold Option while opening it to get the setup window anyway)
 //   GTAV --unattended [--home D]  setup from D/data/launcher.ini, no questions (testing)
 //   GTAV --iphone [--home D]      iPhone build from the installed game folder, no window
 //                                 (data/logs/iphone_unattended.txt; out: D/iphone, see install.h)
 //   GTAV --home D                 use D as the game folder (default: ~/Library/Application
-//                                 Support/GTAV Recomp, or the one picked in the window)
+//                                 Support/V Metal, or the one picked in the window)
 //   GTAV ... -- ARGS              pass ARGS to the game
 //
 // Setup (install.cpp): the player's own Disc 1, Disc 2 and
@@ -33,12 +33,12 @@ using namespace loader;
 
 namespace {
 
-NSString* const kTitle = @"GTA V recomp";
+NSString* const kTitle = @"V Metal";
 NSString* const kRowLabels[3] = {@"Disc 1 (Install)", @"Disc 2 (Play)", @"Title Update 27"};
 NSString* const kRowHints[3] = {@"ISO image or extracted folder", @"ISO image or extracted folder",
                                 @"the TU file (tu00000009_00000000) or a folder"};
 
-fs::path g_root;  // GTAV.app/Contents/Resources/gtav
+fs::path g_root;  // VMetal.app/Contents/Resources/gtav
 fs::path g_home;  // game folder
 std::vector<std::wstring> g_game_args;
 std::atomic<bool> g_cancelled{false};
@@ -52,7 +52,11 @@ fs::path DefaultHome() {
   NSURL* support = [NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory
                                                         inDomains:NSUserDomainMask]
                        .firstObject;
-  return fs::path(support.path.UTF8String) / "GTAV Recomp";
+  const fs::path base(support.path.UTF8String), home = base / "V Metal", old = base / "GTAV Recomp";
+  // The game folder of releases before the rename: moved, not copied (same volume, instant).
+  std::error_code ec;
+  if (!fs::exists(home, ec) && fs::is_directory(old, ec)) fs::rename(old, home, ec);
+  return home;
 }
 
 fs::path SettingsPath() { return g_home / "data" / "launcher.ini"; }
@@ -226,7 +230,7 @@ class WindowUi : public InstallUi {
                                                   NSWindowStyleMaskMiniaturizable
                                           backing:NSBackingStoreBuffered
                                             defer:NO];
-  _window.title = @"GTA V recomp setup";
+  _window.title = @"V Metal setup";
   _window.delegate = self;
   [self label:@"Point setup at your own copy of the game: both Xbox 360 discs and Title Update 27. "
               @"Setup copies the game data into the game folder, recompiles the game executable on "
@@ -340,7 +344,7 @@ class WindowUi : public InstallUi {
 
 - (bool)ask:(NSString*)q {
   NSAlert* a = [[NSAlert alloc] init];
-  a.messageText = @"GTA V recomp setup";
+  a.messageText = @"V Metal setup";
   a.informativeText = q;
   [a addButtonWithTitle:@"Yes"];
   [a addButtonWithTitle:@"No"];
@@ -384,9 +388,9 @@ class WindowUi : public InstallUi {
     dispatch_async(dispatch_get_main_queue(), ^{
       [self setBusy:false];
       if (ok) {
-        [self stage:@"iPhone build finished: install GTAV.ipa with Sideloadly or AltStore."];
+        [self stage:@"iPhone build finished: install VMetal.ipa with Sideloadly or AltStore."];
         // Show the result in Finder: the next step is dragging it to the phone / into Sideloadly.
-        fs::path out = g_home / "iphone" / "GTAV.ipa";
+        fs::path out = g_home / "iphone" / "VMetal.ipa";
         [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[ [NSURL fileURLWithPath:NS(out)] ]];
       } else if (g_cancelled) {
         [self stage:@"Cancelled."];

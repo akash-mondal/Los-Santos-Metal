@@ -1,7 +1,7 @@
 #!/bin/sh
-# Run a gtav_fast you built from source on the game GTAV.app installed (for working on the code).
+# Run a gtav_fast you built from source on the game VMetal.app installed (for working on the code).
 # Usage: play_mac.sh [logname] [extra runtime flags...]
-#   GTAV_HOME   the app's game folder (default ~/Library/Application Support/GTAV Recomp): its
+#   GTAV_HOME   the app's game folder (default ~/Library/Application Support/V Metal): its
 #               data/ and the gtav_game.dylib Install compiled from your discs
 #   GTAV_BUILD  the folder holding your gtav_fast (default build/gtav)
 #   GTAV_SDK    the ReXGlue SDK install it was built against (default rexglue-sdk/out/install/mac-rel)
@@ -9,9 +9,9 @@
 # Logs go to logs/<logname>.log here. The game library and the SDK's runtime libraries are linked
 # next to gtav_fast, which loads them from its own folder; nothing of the game is copied here.
 R="$(cd "$(dirname "$0")" && pwd)"
-H="${GTAV_HOME:-$HOME/Library/Application Support/GTAV Recomp}"
+H="${GTAV_HOME:-$HOME/Library/Application Support/V Metal}"
 BUILD="${GTAV_BUILD:-$R/build/gtav}"
-[ -f "$H/gtav_game.dylib" ] || { echo "No $H/gtav_game.dylib: install the game with GTAV.app first."; exit 1; }
+[ -f "$H/gtav_game.dylib" ] || { echo "No $H/gtav_game.dylib: install the game with VMetal.app first."; exit 1; }
 [ -x "$BUILD/gtav_fast" ] || { echo "No $BUILD/gtav_fast: build it first (README, Build it)."; exit 1; }
 SDK="${GTAV_SDK:-$R/rexglue-sdk/out/install/mac-rel}"
 ln -sf "$H/gtav_game.dylib" "$BUILD/gtav_game.dylib"

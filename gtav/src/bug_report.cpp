@@ -127,7 +127,7 @@ std::string SystemInfo(const std::string& reason, const std::string& log_text) {
   const std::time_t now = std::time(nullptr);
   char when[64];
   std::strftime(when, sizeof(when), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
-  o << "GTA V recomp bug report\n";
+  o << "V Metal bug report\n";
   o << "created: " << when << " (" << reason << ")\n";
   o << "build: " << GTAV_BUILD_ID << "\n";
   char buf[256];

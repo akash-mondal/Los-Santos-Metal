@@ -255,7 +255,7 @@ void Apply() {  // g_mutex held
 
 void Save() {  // g_mutex held
   std::ofstream out(IniPath());
-  out << "# GTA V controls (F1 menu > Controls). keys: primary,secondary (empty = unbound).\n";
+  out << "# V Metal controls (F1 menu > Controls). keys: primary,secondary (empty = unbound).\n";
   for (size_t i = 0; i < kActionCount; ++i)
     out << "key." << int(kActions[i].table) << '.' << kActions[i].id << '=' << g_keys[i] << '\n';
   out << "mouse.foot_scale=" << g_mouse.foot << "\nmouse.driving_scale=" << g_mouse.driving

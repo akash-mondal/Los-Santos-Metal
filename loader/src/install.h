@@ -31,7 +31,7 @@ class InstallUi {
 bool RunDataInstall(const std::filesystem::path& home, const std::filesystem::path& expected,
                     const InstallInputs& in, InstallUi& ui, std::wstring* error);
 bool IsDataInstalled(const std::filesystem::path& home);
-// iPhone, on the Mac: from the installed game, <home>/iphone/GTAV.ipa (the package's iOS
+// iPhone, on the Mac: from the installed game, <home>/iphone/VMetal.ipa (the package's iOS
 // shell with gtav_game.dylib built for iOS and the shaders translated for it; no game files: the
 // phone installs those from the player's discs). root is the package, home the game folder.
 bool RunIphoneBuild(const std::filesystem::path& root, const std::filesystem::path& home, InstallUi& ui,

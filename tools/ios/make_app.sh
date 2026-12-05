@@ -12,7 +12,7 @@ TEAM_ID="${TEAM_ID:?set TEAM_ID to your Apple developer team id}"
 BUILD="${GTAV_IOS_BUILD:-$R/build/ios}"
 SDK="${GTAV_IOS_SDK:-$R/rexglue-sdk/out/install/ios-arm64}"
 MOLTENVK_FW="${MOLTENVK_FW:?set MOLTENVK_FW to a MoltenVK ios-arm64 dynamic MoltenVK.framework}"
-APP="$BUILD/package/GTAV.app"
+APP="$BUILD/package/VMetal.app"
 
 rm -rf "$APP"; mkdir -p "$APP"  # not build/ios/gtav.app: same folder on a case-insensitive disk
 # GTAV_GAME_DYLIB=<path>: the release layout, the shell exe (build/ios-shell, no game code) plus the

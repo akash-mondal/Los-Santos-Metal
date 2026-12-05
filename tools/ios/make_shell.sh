@@ -1,23 +1,23 @@
 #!/bin/bash
-# The iPhone part of every desktop release (the package's ios/ folder): GTAV.app without any game
+# The iPhone part of every desktop release (the package's ios/ folder): VMetal.app without any game
 # code, unsigned, plus what the iPhone step (loader/src/install.cpp RunIphone, on Windows, Linux or
 # macOS) needs to build the player's gtav_game.dylib for it with the bundled clang + lld:
-#   OUT_DIR/GTAV.app             the shell (gtav, SDK runtime, MoltenVK, Info.plist)
+#   OUT_DIR/VMetal.app             the shell (gtav, SDK runtime, MoltenVK, Info.plist)
 #   OUT_DIR/interface/           gtav_hooks.h, gtav_game.exports, gtav_game.undefs (names only)
 #   OUT_DIR/libSystem_ios.tbd    our list of six C library names (no Apple SDK needed to link)
 #   OUT_DIR/include/simde/       simde (MIT): SSE intrinsics on NEON for the generated code
-# The player's GTAV.ipa is signed by Sideloadly / AltStore with their own Apple ID.
+# The player's VMetal.ipa is signed by Sideloadly / AltStore with their own Apple ID.
 #   tools/ios/make_shell.sh OUT_DIR
 # Inputs: build/ios-shell (cmake ... CMAKE_SYSTEM_NAME=iOS -DGTAV_GAME_DLL=ON, see docs/IOS_PORT.md),
 # the iOS SDK install (rexglue-sdk/out/install/ios-arm64) and a MoltenVK ios-arm64 framework.
 set -euo pipefail
 R="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT=$1
-BUNDLE_ID="${BUNDLE_ID:-org.gtavrecomp.gtav}"
+BUNDLE_ID="${BUNDLE_ID:-io.github.akash-mondal.vmetal}"
 SHELL_EXE="${GTAV_SHELL:-$R/build/ios-shell/gtav_fast.app/gtav_fast}"
 SDK="${GTAV_IOS_SDK:-$R/rexglue-sdk/out/install/ios-arm64}"
 MOLTENVK_FW="${MOLTENVK_FW:?set MOLTENVK_FW to a MoltenVK ios-arm64 dynamic MoltenVK.framework}"
-APP="$OUT/GTAV.app"
+APP="$OUT/VMetal.app"
 IFACE="${GTAV_IOS_INTERFACE:-$(dirname "$(dirname "$SHELL_EXE")")/game_interface}"
 
 # The renderer's own shaders must be compiled by this build (dxc): prebuilt headers from an older
@@ -41,6 +41,16 @@ otool -L "$APP/gtav" | grep -q "gtav_game.dylib" || { echo "gtav is not the shel
 sed -e "s/@BUNDLE_ID@/$BUNDLE_ID/" -e "s/@BUILD@/$(date +%Y%m%d%H%M)/" "$R/tools/ios/Info.plist" > "$APP/Info.plist"
 plutil -convert binary1 "$APP/Info.plist"
 printf 'APPL????' > "$APP/PkgInfo"
+# The app icon: our V (docs/art/icon-ios.png) compiled into Assets.car + AppIcon60x60/76x76 PNGs.
+ICONS=$(mktemp -d)
+mkdir -p "$ICONS/Assets.xcassets/AppIcon.appiconset"
+cp "$R/docs/art/icon-ios.png" "$ICONS/Assets.xcassets/AppIcon.appiconset/icon.png"
+cat > "$ICONS/Assets.xcassets/AppIcon.appiconset/Contents.json" <<'JSON'
+{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
+JSON
+xcrun actool "$ICONS/Assets.xcassets" --compile "$APP" --platform iphoneos --minimum-deployment-target 17.0 \
+  --app-icon AppIcon --target-device iphone --target-device ipad --output-partial-info-plist "$ICONS/partial.plist" >/dev/null
+rm -rf "$ICONS"
 cp "$IFACE/gtav_hooks.h" "$IFACE/gtav_game.exports" "$IFACE/gtav_game.undefs" "$OUT/interface/"
 cp "$R/tools/game_dll/libSystem_ios.tbd" "$OUT/"
 rsync -a --exclude='*.md' --exclude='*.txt' --exclude='.*' "$R/rexglue-sdk/thirdparty/simde/simde/" "$OUT/include/simde/"
