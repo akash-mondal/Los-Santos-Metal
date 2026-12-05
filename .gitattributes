@@ -1,0 +1,3 @@
+# Text is stored with LF.
+* text=auto eol=lf
+*.png binary

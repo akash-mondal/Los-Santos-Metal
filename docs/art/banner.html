@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>V Metal</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
+<style> html,body { margin:0; background:transparent; } svg { display:block; } </style></head>
+<body><svg id="s" width="1440" height="760" viewBox="0 0 1440 760" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+document.fonts.ready.then(draw);
+function draw() {
+const S = document.getElementById('s'), NS = 'http://www.w3.org/2000/svg';
+const el = (t, a = {}, p = S) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const defs = el('defs');
+const INK = '#0a0c0b', WHITE = '#ffffff', SHADOW = '#9aa1a8', GREEN = '#2a3036', GREEN2 = '#1d2227', NET = '#7f8a94';
+const P = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('');
+const cx = 720;
+let uid = 0;
+// ---- hand-engraving helpers
+// a burin line: the points as a filled shape whose width swells in the middle and tapers to the ends
+const taper = (pts, w, parent = S, color = INK, ends = [0.18, 0.18]) => {
+  const L = [], R = [], n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(i - 1, 0)], b = pts[Math.min(i + 1, n - 1)];
+    let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+    const t = i / (n - 1), f = Math.min(1, Math.min(t / ends[0], (1 - t) / ends[1]));
+    const ww = w * (0.08 + 0.92 * Math.sin(Math.PI / 2 * Math.max(0, f))) / 2;
+    L.push([pts[i][0] - dy * ww, pts[i][1] + dx * ww]); R.push([pts[i][0] + dy * ww, pts[i][1] - dx * ww]);
+  }
+  return el('path', {d:P(L) + P(R.reverse()).replace('M', 'L') + 'Z', fill:color}, parent);
+};
+const bez = (a, b, c, d, k = 60) => { const o = []; for (let i = 0; i <= k; i++) { const t = i / k, u = 1 - t;
+  o.push([u*u*u*a[0] + 3*u*u*t*b[0] + 3*u*t*t*c[0] + t*t*t*d[0], u*u*u*a[1] + 3*u*u*t*b[1] + 3*u*t*t*c[1] + t*t*t*d[1]]); } return o; };
+const spiralPts = (c, r0, a0, turns, dir, shrink = 0.86, k = 140) => { const o = []; for (let i = 0; i <= k; i++) { const t = i / k, a = a0 + dir * t * turns * Math.PI * 2, r = r0 * (1 - shrink * t); o.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]); } return o; };
+
+// ================= THE V: steel edge, gunmetal guilloche face, inline, cast shadow
+// The V: our own symmetric shape (two equal arms, flat top cuts, a flat foot), not a font glyph.
+const VD = 'M430 66 L604 66 L720 318 L836 66 L1010 66 L792 520 L648 520 Z';
+const V = (attrs, parent = S) => el('path', Object.assign({d:VD}, attrs), parent);
+V({fill:SHADOW, stroke:SHADOW, 'stroke-width':78, 'stroke-linejoin':'round', transform:'translate(11 11)'});
+V({fill:WHITE, stroke:WHITE, 'stroke-width':78, 'stroke-linejoin':'round'});
+V({fill:INK, stroke:INK, 'stroke-width':64, 'stroke-linejoin':'round'});
+const steelMask = el('mask', {id:'steel', maskUnits:'userSpaceOnUse', x:0, y:0, width:1440, height:760}, defs);
+V({fill:'#fff', stroke:'#fff', 'stroke-width':46, 'stroke-linejoin':'round'}, steelMask);
+const steel = el('g', {mask:'url(#steel)'});
+const tones = ['#f4f6f8','#dfe3e7','#c3c9cf','#eef1f3','#aab1b8','#d5dade','#f7f8f9','#b9c0c6','#e4e8eb','#9ea6ae','#cfd5da','#f1f3f5'];
+for (let i = 0; i < 60; i++) el('rect', {x:0, y:40 + i * 11, width:1440, height:11, fill:tones[i % tones.length]}, steel);
+// burnished steel: fine engraved strokes across, swelling and tapering
+for (let y = 44; y < 660; y += 5) taper([[cx - 470, y], [cx, y + 3], [cx + 470, y]], 1.4, steel, '#ffffff');
+// steel's shadow side (lower right): cross-hatched bevel
+const bevel = el('g', {mask:'url(#steel)'});
+const bm = el('mask', {id:'bevelside', maskUnits:'userSpaceOnUse', x:0, y:0, width:1440, height:760}, defs);
+V({fill:'#fff', transform:'translate(-14 -14)'}, bm);
+el('rect', {x:0, y:0, width:1440, height:760, fill:'#fff'}, bm);
+V({fill:'#000', transform:'translate(-16 -16)'}, bm);
+const bg = el('g', {mask:'url(#bevelside)'}, bevel);
+for (let i = -60; i < 80; i++) taper([[i * 14, 40], [i * 14 + 600, 760]], 2.0, bg, '#4b535b');
+V({fill:INK, stroke:INK, 'stroke-width':14, 'stroke-linejoin':'round'});
+const netClip = el('clipPath', {id:'net'}, defs);
+V({fill:'#000'}, netClip);
+const net = el('g', {'clip-path':'url(#net)', fill:'none'});
+el('rect', {x:0, y:0, width:1440, height:760, fill:GREEN}, net);
+// shading: lower half a step darker (flat), lit top band a step lighter
+const F = [cx, 110];
+const warp = ([x, y]) => { const dx = x - F[0], dy = y - F[1], r = Math.hypot(dx, dy), k = 1 + 0.0007 * r; return [F[0] + dx * k, F[1] + dy * k * 0.9]; };
+for (let i = -76; i <= 76; i++) {
+  const a = [], b = [];
+  for (let t = -54; t <= 54; t++) { const u = t * 12, v = i * 8;
+    const bow1 = 34 * Math.sin(u / 110 + i * 0.06), bow2 = 34 * Math.sin(u / 110 - i * 0.06);
+    a.push(warp([cx + (u + v) * 0.72 + bow1 * 0.3, 340 + (u - v) * 0.62 + bow1]));
+    b.push(warp([cx + (u - v) * 0.72 - bow2 * 0.3, 340 + (-u - v) * 0.62 + bow2])); }
+  taper(a, 1.5, net, NET, [0.02, 0.02]); taper(b, 1.5, net, NET, [0.02, 0.02]);
+}
+V({fill:'none', stroke:WHITE, 'stroke-width':5, 'stroke-linejoin':'round', 'clip-path':'url(#net)'});
+const netShadowGroup = el('g', {'clip-path':'url(#net)'});   // the ribbons' cast shadows land here later
+
+// ================= RIBBONS
+// centreline: cubic; band of half-height H; text along it; ends 'curl' (scroll) or 'fork' (swallowtail)
+const ribbon = (A, B1, B2, B, H, text, fsize, spacing, endStyle, arch) => {
+  const id = 'r' + (++uid);
+  const pt = (t) => { const u = 1 - t; return [u*u*u*A[0] + 3*u*u*t*B1[0] + 3*u*t*t*B2[0] + t*t*t*B[0], u*u*u*A[1] + 3*u*u*t*B1[1] + 3*u*t*t*B2[1] + t*t*t*B[1]]; };
+  const tan = (t) => { const a = pt(Math.max(0, t - 0.001)), b = pt(Math.min(1, t + 0.001)); const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const nrm = (t) => { const d = tan(t); return [d[1], -d[0]]; };   // up
+  const off = (t, o) => { const p = pt(t), n = nrm(t); return [p[0] + n[0] * o, p[1] + n[1] * o]; };
+  const line = (o, k = 120, t0 = 0, t1 = 1) => { const r = []; for (let i = 0; i <= k; i++) r.push(off(t0 + (t1 - t0) * i / k, o)); return r; };
+  const top = line(H), bot = line(-H);
+  const band = P(top) + P(bot.slice().reverse()).replace('M', 'L') + 'Z';
+  const ends = (side) => {
+    const s0 = side < 0 ? 0 : 1, T = off(s0, H), Bt = off(s0, -H), d = tan(s0), out = [d[0] * side, d[1] * side];
+    if (endStyle === 'fork') {
+      // swallowtail: a full-width tail tucked behind the end, running outward nearly level and a
+      // little lower than the band, a deep V cut in its tip; engraved along its length
+      const pe = pt(s0), nu = nrm(s0);
+      let dt = [out[0] * 0.45 + side * 0.55, out[1] * 0.45 + 0.18]; { const l = Math.hypot(dt[0], dt[1]); dt = [dt[0] / l, dt[1] / l]; }
+      let m = [-dt[1], dt[0]]; if (m[1] > 0) m = [-m[0], -m[1]];             // perpendicular, pointing up
+      const hw = H * 0.92, len = 150;
+      const c0 = [pe[0] - out[0] * 40 - nu[0] * 18, pe[1] - out[1] * 40 - nu[1] * 18 + 22];
+      const c1 = [c0[0] + dt[0] * len, c0[1] + dt[1] * len];
+      const bt = [c0[0] + m[0] * hw, c0[1] + m[1] * hw], bb = [c0[0] - m[0] * hw, c0[1] - m[1] * hw];
+      const tt = [c1[0] + m[0] * hw, c1[1] + m[1] * hw], tb = [c1[0] - m[0] * hw, c1[1] - m[1] * hw];
+      const notch = [c1[0] - dt[0] * 58, c1[1] - dt[1] * 58];
+      const shape = [bt, tt, notch, tb, bb];
+      el('path', {d:P(shape) + 'Z', fill:SHADOW, transform:'translate(9 9)'});
+      el('path', {d:P(shape) + 'Z', fill:WHITE, stroke:INK, 'stroke-width':10, 'stroke-linejoin':'miter', 'stroke-miterlimit':10});
+      const fc = el('clipPath', {id:id + 'f' + side}, defs); el('path', {d:P(shape) + 'Z'}, fc);
+      const fh = el('g', {'clip-path':`url(#${id}f${side})`});
+      for (let k = 1; k < 20; k++) { const f = k / 20, o = hw - 2 * hw * f;
+        taper([[c0[0] + m[0] * o, c0[1] + m[1] * o], [c1[0] + m[0] * o + dt[0] * 10, c1[1] + m[1] * o + dt[1] * 10]], 0.7 + 2.0 * f, fh, INK, [0.02, 0.5]); }
+      for (let k = 0; k < 14; k++) { const t = k / 13 * 0.4, a2 = [bt[0] + (tt[0] - bt[0]) * t, bt[1] + (tt[1] - bt[1]) * t], b2 = [bb[0] + (tb[0] - bb[0]) * t, bb[1] + (tb[1] - bb[1]) * t];
+        taper([a2, b2], 3.0 - k * 0.18, fh); }
+      return;
+    }
+    // scroll: the ribbon turns back under itself, drops away and rolls up
+    // dir: which way the ends fall away (1 down for an arch, -1 up for a ribbon hung under the letters)
+    const dir = arch > 0 ? -1 : 1;
+    const v = dir > 0 ? [out[0] * 120, Math.max(out[1] * 120, 0) + 112] : [out[0] * 70 + side * 40, -64];
+    const T2 = [T[0] + v[0] + side * 22, T[1] + v[1] - 16 * dir], B2 = [Bt[0] + v[0] - side * 2, Bt[1] + v[1] + 16 * dir];
+    const edgeT = bez(T, [T[0] + side * 60, T[1] - 4 * dir], [T2[0] + side * 20, T2[1] - 60 * dir], T2, 40);
+    const edgeB = bez(Bt, [Bt[0] + side * 46, Bt[1] + 6 * dir], [B2[0] + side * 14, B2[1] - 48 * dir], B2, 40);
+    const fold = edgeT.concat(edgeB.slice().reverse());
+    el('path', {d:P(fold) + 'Z', fill:SHADOW, transform:'translate(9 9)'});
+    el('path', {d:P(fold) + 'Z', fill:WHITE, stroke:INK, 'stroke-width':9, 'stroke-linejoin':'round'});
+    const fc = el('clipPath', {id:id + 'f' + side}, defs); el('path', {d:P(fold) + 'Z'}, fc);
+    const fh = el('g', {'clip-path':`url(#${id}f${side})`});
+    for (let k = 1; k < 18; k++) { const f = k / 18, mix = (a, b) => a.map((p, i) => [p[0] + (b[i][0] - p[0]) * f, p[1] + (b[i][1] - p[1]) * f]);
+      taper(mix(edgeT, edgeB), 0.5 + 3.0 * Math.pow(f, 1.7), fh, INK, [0.25, 0.1]); }
+    // the roll
+    const c0 = [(T2[0] + B2[0]) / 2 + side * 8, (T2[1] + B2[1]) / 2 + 40 * dir];
+    const rr = Math.hypot(T2[0] - B2[0], T2[1] - B2[1]) / 2 + 10;
+    const a0 = Math.atan2(B2[1] - c0[1], B2[0] - c0[0]);
+    const roll = spiralPts(c0, rr, a0, 1.6, -side * dir, 0.84, 260);
+    el('path', {d:P(roll), fill:'none', stroke:SHADOW, 'stroke-width':48, 'stroke-linecap':'round', transform:'translate(9 9)'});
+    el('path', {d:P(roll), fill:'none', stroke:INK, 'stroke-width':48, 'stroke-linecap':'round'});
+    el('path', {d:P(roll), fill:'none', stroke:WHITE, 'stroke-width':36, 'stroke-linecap':'round'});
+    for (const [w, sw] of [[-14, 3.2], [-9, 2.2], [-4.5, 1.4], [0, 0.9], [8, 1.0], [13, 2.0]])
+      taper(spiralPts(c0, rr + w, a0, 1.6, -side * dir, 0.84, 260).slice(8, 240), sw, S, INK, [0.1, 0.3]);
+    el('circle', {cx:c0[0], cy:c0[1], r:9, fill:INK});
+    // engraved scrollwork growing from the roll: tendrils ending in tight spirals
+    for (const [dx, dy, r, turns, w] of [[side * 84, 54, 19, 1.5, 7], [side * 34, 104, 14, 1.4, 6], [side * 100, -20, 12, 1.3, 5]]) {
+      // (hung ribbons: the tendrils fall outward and down from the roll, as acanthus scrolls)
+      const ddy = dir > 0 ? dy : Math.abs(dy) * 0.55 + 26, ddx = dir > 0 ? dx : dx * 0.95 + side * 18;
+      const end = [c0[0] + ddx, c0[1] + ddy];
+      const stem = bez([c0[0] + side * 30, c0[1] + 22], [c0[0] + side * 60 + ddx * 0.2, c0[1] + 60], [end[0] - side * 10, end[1] + 30], [end[0], end[1] + r], 50);
+      const curl = spiralPts(end, r, Math.PI / 2, turns, side, 0.9, 90);
+      const path = stem.concat(curl);
+      taper(path, w + 6, S, WHITE, [0.05, 0.3]);
+      taper(path, w, S, INK, [0.05, 0.3]);
+      el('circle', {cx:end[0], cy:end[1], r:3.2, fill:INK});
+    }
+  };
+  ends(-1); ends(1);
+  // cast shadow of the band onto the M's net: diagonal hatching inside the band shape moved down
+  const cm = el('mask', {id:id + 'cast', maskUnits:'userSpaceOnUse', x:0, y:0, width:1440, height:760}, defs);
+  el('path', {d:band, fill:'#fff', transform:'translate(14 26)'}, cm);
+  const cast = el('g', {mask:`url(#${id}cast)`}, netShadowGroup);
+  for (let i = -80; i < 120; i++) taper([[i * 9, 100], [i * 9 + 300, 700]], 2.2, cast, '#13300f', [0.01, 0.01]);
+  // the band
+  el('path', {d:band, fill:SHADOW, transform:'translate(10 10)'});
+  el('path', {d:band, fill:WHITE, stroke:INK, 'stroke-width':12, 'stroke-linejoin':'round'});
+  const bc = el('clipPath', {id:id + 'b'}, defs); el('path', {d:band}, bc);
+  const bh = el('g', {'clip-path':`url(#${id}b)`});
+  // engraved contour lines toward the lower edge (the turn into shadow), double rule at the top
+  for (const [o, w] of [[-H + 6, 3.2], [-H + 11, 2.4], [-H + 15.5, 1.8], [-H + 19.5, 1.3], [-H + 23, 0.9], [-H + 26, 0.6], [H - 7, 2.4], [H - 12, 1.1]])
+    taper(line(o, 160), w, bh, INK, [0.04, 0.04]);
+  // short burin flicks at the ends of the band, where it bends
+  for (const side of [-1, 1]) for (let k = 0; k < 14; k++) { const t = side < 0 ? 0.01 + k * 0.006 : 0.99 - k * 0.006;
+    taper([off(t, -H + 2), off(t, H - 2 - k * 4)], 2.2 - k * 0.12, bh); }
+  // the words: heavy engraved roman, a cut highlight in each letter
+  const mid = line(-fsize * 0.36, 160);
+  el('path', {id:id + 'm', d:P(mid), fill:'none'}, defs);
+  const words = (attrs, parent = S) => { const t = el('text', Object.assign({'font-family':'Playfair Display', 'font-weight':900, 'font-size':fsize, 'letter-spacing':spacing}, attrs), parent);
+    const tp = el('textPath', {href:'#' + id + 'm', startOffset:'50%', 'text-anchor':'middle'}, t); tp.textContent = text; return t; };
+  words({fill:INK, stroke:INK, 'stroke-width':3});
+  const lc = el('clipPath', {id:id + 'l'}, defs); words({}, lc);
+  const hl = el('g', {'clip-path':`url(#${id}l)`});
+  words({fill:'none', stroke:WHITE, 'stroke-width':2.4, transform:'translate(-3 -3)'}, hl);
+  // fine horizontal engraving inside the letters' lower halves
+  for (let k = 0; k < 9; k++) taper(line(-fsize * 0.36 - 4 - k * 3.2, 160), 0.9, hl, WHITE, [0.02, 0.02]);
+};
+ribbon([330, 548], [490, 688], [950, 688], [1110, 548], 60, 'METAL', 104, 30, 'fork', 1);
+// METAL: the lower ribbon, curving under the V, swallowtail ends
+}
+</script></body></html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How it works</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
+<style> html,body { margin:0; background:transparent; } svg { display:block; } </style></head>
+<body><svg id="s" width="1600" height="400" viewBox="0 0 1600 400" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="engrave.js"></script>
+<script>
+// How it works: four medallions on a steel rod, each with a name tablet. Left to right: your discs,
+// recompiled on your Mac, drawn in Metal, played on Mac and iPhone.
+document.fonts.ready.then(() => {
+  const E = Engrave(document.getElementById('s'));
+  const xs = [220, 610, 1000, 1390], y = 160, r = 118;
+  E.rod([xs[0], y], [xs[3], y], 22);
+  [['360', 'YOUR DISCS'], ['ARM', 'RECOMPILED'], ['MTL', 'DRAWN IN METAL'], ['M+i', 'MAC + IPHONE']].forEach(([glyph, label], i) => {
+    E.medallion(xs[i], y, r, {text:glyph, size:66, lobes:10 + i * 2});
+    E.tablet(xs[i], 340, 300, 62, label);
+  });
+});
+</script></body></html>

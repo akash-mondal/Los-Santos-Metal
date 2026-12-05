@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Badges</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
+<style> html,body { margin:0; background:transparent; } svg { display:block; } </style></head>
+<body><svg id="s" width="1600" height="360" viewBox="0 0 1600 360" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="engrave.js"></script>
+<script>
+// The three headline features, each in an oval cartouche.
+document.fonts.ready.then(() => {
+  const E = Engrave(document.getElementById('s'));
+  E.cartouche(272, 180, 228, 134, 'METAL', 'NATIVE RENDERER', {lobes:24});
+  E.cartouche(800, 180, 228, 134, 'GSR 1', 'SNAPDRAGON UPSCALING', {lobes:28});
+  E.cartouche(1328, 180, 228, 134, 'RAY TRACING', 'EXPERIMENTAL', {lobes:32});
+});
+</script></body></html>

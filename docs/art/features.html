@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Features</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
+<style> html,body { margin:0; background:transparent; } svg { display:block; } </style></head>
+<body><svg id="s" width="1600" height="420" viewBox="0 0 1600 420" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="engrave.js"></script>
+<script>
+// features.html?set=mac|iphone : a board of feature cartouches, four to a row.
+const SETS = {
+  mac: [['METALFX', 'TEMPORAL AA + UPSCALING'], ['METALFX', 'SPATIAL UPSCALING'], ['FRAME GEN', 'METALFX INTERPOLATION'], ['GSR 1', 'SNAPDRAGON UPSCALER'],
+        ['CMAA2', 'EDGE ANTI-ALIASING'], ['AUTO HDR', 'EXTENDED DYNAMIC RANGE'], ['TV LOOK', 'THE XBOX 360 GRADE'], ['WIDESCREEN', 'ANY SCREEN SHAPE']],
+  iphone: [['METAL', 'NATIVE ON THE PHONE'], ['GSR 1', 'COOL, SHARP UPSCALING'], ['16:9', 'BLURRED SIDE BARS'], ['TOUCH', 'ON-SCREEN CONTROLS']],
+};
+document.fonts.ready.then(() => {
+  const set = SETS[new URLSearchParams(location.search).get('set') || 'mac'];
+  const rows = Math.ceil(set.length / 4), svg = document.getElementById('s');
+  svg.setAttribute('height', rows * 200 + 20); svg.setAttribute('viewBox', `0 0 1600 ${rows * 200 + 20}`);
+  const E = Engrave(svg);
+  set.forEach(([t, s], i) => E.cartouche(210 + (i % 4) * 393, 110 + Math.floor(i / 4) * 200, 178, 84, t, s, {lobes:20 + i * 2, titleSize:40, subSize:14}));
+});
+</script></body></html>

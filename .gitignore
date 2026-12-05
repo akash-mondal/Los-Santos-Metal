@@ -1,0 +1,31 @@
+# Build trees and the upstream checkouts the build uses (see README, Build it)
+build/
+logs/
+/rexglue-sdk
+thirdparty/
+gtav/generated/
+gtav/assets/
+gtav/out/
+derive/
+__pycache__/
+*.log
+.DS_Store
+
+# Game-derived or made from your own discs: never commit any of it
+*.xex
+*.xexp
+*.rpf
+*.iso
+*.stfs
+tu0000*
+*.spv
+*.metallib
+*.ipa
+*.ppm
+*.dmp
+gtav_game.dylib
+spirv/
+spirv_metal/
+metallib/
+shader_cache/
+data/
